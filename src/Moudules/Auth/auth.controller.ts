@@ -11,6 +11,12 @@ router.post(
     authService.signup,
     );
 
+router.post(
+    "/login", 
+    validation(authValidation.loginSchema),
+    authService.login,
+    );
+
 router.patch(
     "/confirm-email", 
     validation(authValidation.confirmEmailSchema),

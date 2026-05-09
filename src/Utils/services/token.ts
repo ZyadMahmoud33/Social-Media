@@ -4,7 +4,9 @@ import {
     TOKEN_ACCESS_ADMIN_SECRET_KEY,
     TOKEN_REFRESH_ADMIN_SECRET_KEY,
     TOKEN_ACCESS_USER_SECRET_KEY,
-    TOKEN_REFRESH_USER_SECRET_KEY
+    TOKEN_REFRESH_USER_SECRET_KEY,
+    ACCESS_EXPIRES,
+    REFRESH_EXPIRES
 } from "../../Config/config.service";
 import {v4 as uuid} from "uuid";
 import { id } from "zod/v4/locales";
@@ -60,11 +62,13 @@ export class TokenService {
         const accessToken = await this.sign(
             { id: user._id, jti: jwtid },
              signature.accessSignature,
+             {expiresIn: Number(ACCESS_EXPIRES)}
             );
         const refreshToken = await this.sign(
             { id: user._id, jti: jwtid },
              signature.refreshSignature,
+             {expiresIn: Number(REFRESH_EXPIRES)}
             );
         return {accessToken, refreshToken};
-    }
+    };
 }
