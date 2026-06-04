@@ -1,5 +1,5 @@
 import jwt from "jsonwebtoken";
-import { RolrEnum, SignatureEnum } from "../enumes/user.enum";
+import { RolrEnum, SignatureEnum, TokenTypeEnum } from "../enumes/user.enum";
 import { 
     TOKEN_ACCESS_ADMIN_SECRET_KEY,
     TOKEN_REFRESH_ADMIN_SECRET_KEY,
@@ -9,9 +9,19 @@ import {
     REFRESH_EXPIRES
 } from "../../Config/config.service";
 import {v4 as uuid} from "uuid";
-import { id } from "zod/v4/locales";
+import { BadRequestException, NotFoundException, UnauthorizedException } from "../response/error.response";
+import { UserRepository } from "../../DB/repostiories/user.repo";
+import { HUserDocument, UserModel } from "../../DB/Models/user.model";
+import { JwtPayload } from "jsonwebtoken";
+import { get, revokeTokenKey } from "../../DB/redis.service";
+
+export interface CustomJwtPayload extends JwtPayload {
+    id: string;
+    jti: string;
+}
 
 export class TokenService {
+    private readonly _userRepo = new UserRepository(UserModel)
     constructor() {}
     
     sign = async (
@@ -25,8 +35,8 @@ export class TokenService {
     verify = async (
         token: string, 
         secret: string,
-    ): Promise<jwt.JwtPayload> => {
-        return jwt.verify(token, secret) as jwt.JwtPayload;
+    ): Promise<CustomJwtPayload> => {
+        return jwt.verify(token, secret) as CustomJwtPayload;
     };
 
     getSignature = ({signatureLevel = SignatureEnum.USER }) => {
@@ -70,5 +80,35 @@ export class TokenService {
              {expiresIn: Number(REFRESH_EXPIRES)}
             );
         return {accessToken, refreshToken};
+    };
+    decodedToken = async ({
+        authorization, tokenType = TokenTypeEnum.ACCESS
+    }:{
+        authorization: string; 
+        tokenType?: TokenTypeEnum
+    }):Promise<{user: HUserDocument; decoded: CustomJwtPayload}> => {
+        if(!authorization) throw new BadRequestException ("Authorization header is missing");
+        const [Bearer, token] = authorization.split(" ") || [];
+        if(!Bearer || !token) throw new BadRequestException ("Invalid authorization header");
+        // signature
+        let signature = await this.getSignature({
+            signatureLevel:
+            Bearer === "Admin" ? SignatureEnum.ADMIN : SignatureEnum.USER
+        });
+        const secret =
+         tokenType === TokenTypeEnum.ACCESS
+          ? signature.accessSignature 
+          : signature.refreshSignature;
+        
+          const decoded = await this.verify(token, secret);
+
+          const isRevoked = await get({key: revokeTokenKey({userId: decoded.id, jti: decoded.jti})
+        });
+        if(isRevoked) throw new UnauthorizedException("Token is Revoked");
+
+          const user = await this._userRepo.findById({ id: decoded.id});
+          if(!user) throw new NotFoundException("Not Registred Account");
+
+          return {user, decoded};
     };
 }

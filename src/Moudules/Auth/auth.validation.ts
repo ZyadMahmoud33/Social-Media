@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { generalFields } from "../../Middlewares/validation.middleware";
+import { LogoutTypeEnum } from "../../Utils/enumes/user.enum";
 
 
 // login schema
@@ -10,6 +11,7 @@ export const loginSchema = {
         email: generalFields.email,
         //password
         password: generalFields.password,
+        FCM:z.string().optional(),
     })
 };
 
@@ -23,6 +25,12 @@ export const confirmEmailSchema = {
     })
 };
 
+export const logoutSchema = {
+    body: z
+    .strictObject({
+      flag:z.enum(LogoutTypeEnum),
+    })
+};
 
 // signup schema
 export const signupSchema = {

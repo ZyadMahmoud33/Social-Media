@@ -6,8 +6,8 @@ export enum GenderEnum {
 }
 
 export enum RolrEnum {
-    USER = 0,
-    ADMIN = 1
+    USER = "USER",
+    ADMIN = "ADMIN"
 }
 
 export enum StatusEnum {
@@ -16,7 +16,36 @@ export enum StatusEnum {
 }
 
 export enum SignatureEnum {
-    USER = 0,
-    ADMIN = 1
+    USER = "USER",
+    ADMIN = "ADMIN"
 }
 
+export enum TokenTypeEnum {
+    ACCESS = "ACCESS",
+    REFRESH = "REFRESH"
+}
+
+export enum LogoutTypeEnum {
+    LOGOUT = "LOGOUT",
+    LOGOUT_FORM_ALL = "LOGOUT_FORM_ALL"
+}
+
+export enum ProviderEnum {
+    SYSTEM = "SYSTEM",
+    GOOGLE = "GOOGLE"
+}
+
+export enum AvailabilityEnum {
+    PUBLIC,
+    PRIVATE,
+    FRIENDS
+}
+
+export enum ReactEnum {
+    LIKE,
+    LOVE,
+    HAHA,
+    WOW,
+    SAD,
+    ANGRY
+}

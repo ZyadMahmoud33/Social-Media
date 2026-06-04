@@ -15,7 +15,7 @@ function getEnv(key: string): string {
 
 export const PORT = getEnv("PORT");
 export const DB_URL = getEnv("DB_URL");
-export const REDIS_URL = getEnv("REDIS_URL");
+export const REDIS_URI = getEnv("REDIS_URI");
 export const SALT = getEnv("SALT");
 export const ENCRYPTION_KEY = getEnv("ENCRYPTION_KEY");
 // Tokens

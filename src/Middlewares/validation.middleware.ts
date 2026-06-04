@@ -1,6 +1,8 @@
 import { NextFunction, Request, Response } from "express";
-import { ZodError, ZodType, z } from "zod";
+import { ZodError, ZodType, file, z } from "zod";
 import { BadRequestException } from "../Utils/response/error.response";
+import path from "node:path";
+import { Types } from "mongoose";
 
 
 type keyReqType = keyof Request;
@@ -44,5 +46,19 @@ export const generalFields = {
             phone: z.string({error: "Phone is required"}),
             password: z.string({error: "Password must be strong"}),
             gender: z.enum(["Male", "Female"], {error: "Gender Must Be Male or Female"}),
-            otp: z.string().regex(/^\d{6}$/, {error: "OTP must be 6 digits"})
+            otp: z.string().regex(/^\d{6}$/, {error: "OTP must be 6 digits"}),
+            file:function (mineType:string[]){
+                return z.strictObject({
+                    fieldname:z.string(),
+                    originalname:z.string(),
+                    mimetype:z.enum(mineType),
+                    encoding:z.string(),
+                    size:z.number(),
+                    buffer:z.any().optional(),
+                    path:z.string().optional(),
+                });
+            },
+            id: z.string().refine((value) => {
+                return Types.ObjectId.isValid(value);
+            }, "Invalid ObjectId"),
 }
